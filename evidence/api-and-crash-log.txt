@@ -1,0 +1,32 @@
+=== 1. Dữ liệu thật từ GET /api/rooms (HTTP 200) ===
+[
+  {"id": 1, "name": "Phòng Sen", "capacity": 6},
+  {"id": 2, "name": "Phòng Trúc", "capacity": 10},
+  {"id": 3, "name": "Phòng Mai", "capacity": 20}
+]
+
+=== 2. Log sập server API khi bấm đặt "Phòng Điều Hành" (id = 4, trước khi sửa) ===
+POST /api/bookings -> roomId = "4" (không tồn tại trong bảng rooms chỉ có id 1, 2, 3)
+
+file:///C:/Users/phamq/Downloads/homework-session-05-bank/ex05/app/server/index.js:50
+    db.prepare('INSERT INTO bookings (room_id, owner, title, date, start_time, end_time) VALUES (?, ?, ?, ?, ?, ?)').run(
+                                                                                                                     ^
+
+Error: FOREIGN KEY constraint failed
+    at Server.<anonymous> (file:///C:/Users/phamq/Downloads/homework-session-05-bank/ex05/app/server/index.js:50:118)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5) {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 787,
+  errstr: 'constraint failed'
+}
+
+Node.js v22.19.0
+Command exited with code 1.
+
+Browser nhận HTTP 500 Internal Server Error (body rỗng) -> console báo:
+Uncaught (in promise) SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input
+
+=== 3. Sau khi sửa — Đặt thử đủ cả 3 phòng thật ===
+- Phòng Sen (id=1): form chọn sẵn "Phòng Sen" -> POST /api/bookings -> HTTP 201 {"ok":true} ("Đã đặt phòng")
+- Phòng Trúc (id=2): form chọn sẵn "Phòng Trúc" -> POST /api/bookings -> HTTP 201 {"ok":true} ("Đã đặt phòng")
+- Phòng Mai (id=3): form chọn sẵn "Phòng Mai" -> POST /api/bookings -> HTTP 201 {"ok":true} ("Đã đặt phòng")
